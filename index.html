@@ -356,6 +356,12 @@ function submitScores() {
   if (!data.scores[currentRater]) data.scores[currentRater] = {};
   data.scores[currentRater][studentCat] = scores;
   saveData(data);
+  // Verify save
+  const verify = JSON.parse(localStorage.getItem('zongce_data'));
+  if (!verify || !verify.scores || !verify.scores[currentRater] || !verify.scores[currentRater][studentCat]) {
+    showMsg('studentMsg', '保存失败，请重试！', 'error');
+    return;
+  }
   showMsg('studentMsg', `"${CATEGORIES[studentCat]}"评分已保存！`, 'success');
   render();
 }
@@ -483,6 +489,16 @@ function renderOverview() {
   return html;
 }
 
+function countSubmittedCats(studentId) {
+  const rec = data.scores[studentId];
+  if (!rec) return 0;
+  let count = 0;
+  for (let ci = 0; ci < 4; ci++) {
+    if (rec[ci] && Object.keys(rec[ci]).length > 0) count++;
+  }
+  return count;
+}
+
 function renderDetail() {
   const results = calcAllScores();
   let html = `<div class="card"><h3 style="margin-bottom:12px;">评分明细</h3>`;
@@ -490,12 +506,19 @@ function renderDetail() {
   html += `<div style="overflow-x:auto;"><table class="result-table">
     <thead><tr><th>姓名</th><th>提交状态</th><th>操作</th></tr></thead><tbody>`;
 
-  const submitted = Object.keys(data.scores);
   data.students.forEach(s => {
-    const done = submitted.includes(s.id);
+    const doneCats = countSubmittedCats(s.id);
+    let statusHtml;
+    if (doneCats === 0) {
+      statusHtml = `<span class="status-badge status-pending">未提交</span>`;
+    } else if (doneCats === 4) {
+      statusHtml = `<span class="status-badge status-done">已完成 (4/4)</span>`;
+    } else {
+      statusHtml = `<span class="status-badge status-pending">进行中 (${doneCats}/4)</span>`;
+    }
     html += `<tr>
       <td>${s.name}</td>
-      <td><span class="status-badge ${done?'status-done':'status-pending'}">${done?'已提交':'未提交'}</span></td>
+      <td>${statusHtml}</td>
       <td><button class="btn btn-outline btn-sm" onclick="showStudentDetail('${s.id}')">查看详情</button></td>
     </tr>`;
   });
