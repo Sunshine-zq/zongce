@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>浙江理工大学 - 电子信息4班 综测民主评议</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f0f2f5; min-height: 100vh; color: #333; }
+
+.header { background: linear-gradient(135deg, #1a5276, #2980b9); color: #fff; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+.header p { font-size: 0.85rem; opacity: 0.9; }
+
+.role-bar { display: flex; justify-content: center; gap: 12px; margin: 20px auto; max-width: 400px; }
+.role-bar button { flex: 1; padding: 10px 20px; border: 2px solid #2980b9; background: #fff; color: #2980b9; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: all 0.2s; }
+.role-bar button.active { background: #2980b9; color: #fff; }
+.role-bar button:hover { opacity: 0.85; }
+
+.container { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; }
+
+/* Student View */
+.student-select { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.student-select label { font-weight: 600; display: block; margin-bottom: 8px; }
+.student-select select { width: 100%; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 1rem; }
+
+.cat-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.cat-tab { flex: 1; min-width: 120px; padding: 12px 8px; border: 2px solid #e0e0e0; background: #fff; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
+.cat-tab.active { border-color: #2980b9; background: #eaf2f8; color: #2980b9; font-weight: 600; }
+.cat-tab.done { border-color: #27ae60; background: #eafaf1; }
+.cat-tab.done::after { content: " ✓"; color: #27ae60; }
+
+.scoring-panel { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.scoring-panel h3 { margin-bottom: 8px; color: #1a5276; }
+.scoring-panel .hint { font-size: 0.82rem; color: #888; margin-bottom: 16px; }
+
+.rank-table { width: 100%; border-collapse: collapse; }
+.rank-table th { background: #f7f8fa; padding: 10px 12px; text-align: left; font-size: 0.85rem; color: #666; border-bottom: 2px solid #e0e0e0; }
+.rank-table td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; }
+.rank-table input[type=number] { width: 80px; padding: 6px 10px; border: 1px solid #d0d5dd; border-radius: 6px; font-size: 0.95rem; text-align: center; }
+.rank-table input.duplicate { border-color: #e74c3c; background: #fdf0ef; }
+.rank-table .score-display { font-weight: 600; color: #2980b9; min-width: 50px; display: inline-block; }
+
+.dup-warning { color: #e74c3c; font-size: 0.8rem; margin-top: 8px; display: none; }
+.dup-warning.show { display: block; }
+
+.submit-area { margin-top: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.btn { padding: 10px 24px; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: all 0.2s; font-weight: 600; }
+.btn-primary { background: #2980b9; color: #fff; }
+.btn-primary:hover { background: #1a6da0; }
+.btn-primary:disabled { background: #b0c4d8; cursor: not-allowed; }
+.btn-outline { background: #fff; color: #2980b9; border: 2px solid #2980b9; }
+.btn-outline:hover { background: #eaf2f8; }
+.btn-danger { background: #e74c3c; color: #fff; }
+.btn-danger:hover { background: #c0392b; }
+.btn-sm { padding: 6px 14px; font-size: 0.85rem; }
+
+.msg { padding: 10px 16px; border-radius: 8px; margin-top: 12px; font-size: 0.9rem; display: none; }
+.msg.success { display: block; background: #eafaf1; color: #27ae60; border: 1px solid #a9dfbf; }
+.msg.error { display: block; background: #fdf0ef; color: #e74c3c; border: 1px solid #f5b7b1; }
+
+/* Admin View */
+.login-card { background: #fff; border-radius: 12px; padding: 30px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); max-width: 400px; margin: 0 auto; text-align: center; }
+.login-card input { width: 100%; padding: 10px 12px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 1rem; margin: 12px 0; text-align: center; }
+
+.admin-panel { display: none; }
+.section-title { font-size: 1.1rem; font-weight: 600; margin: 24px 0 12px; color: #1a5276; }
+.card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px; }
+
+.result-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.result-table th, .result-table td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #eee; }
+.result-table th { background: #f7f8fa; font-weight: 600; color: #555; position: sticky; top: 0; }
+.result-table tr:hover td { background: #f8f9fb; }
+.result-table .rank-col { font-weight: 700; color: #2980b9; }
+.result-table .total-col { font-weight: 700; }
+
+.rank-1 { color: #e74c3c !important; }
+.rank-2 { color: #e67e22 !important; }
+.rank-3 { color: #f39c12 !important; }
+
+.roster-input { display: flex; gap: 8px; margin-bottom: 12px; }
+.roster-input input { flex: 1; padding: 8px 12px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 0.95rem; }
+.roster-list { max-height: 300px; overflow-y: auto; }
+.roster-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #f0f0f0; }
+.roster-item:hover { background: #f8f9fb; }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab-btn { padding: 8px 18px; border: 1px solid #d0d5dd; background: #fff; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+.tab-btn.active { background: #2980b9; color: #fff; border-color: #2980b9; }
+
+.status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; }
+.status-done { background: #eafaf1; color: #27ae60; }
+.status-pending { background: #fef9e7; color: #f39c12; }
+
+.progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; margin: 8px 0; overflow: hidden; }
+.progress-fill { height: 100%; background: #27ae60; border-radius: 3px; transition: width 0.3s; }
+
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; }
+.modal-overlay.show { display: flex; }
+.modal { background: #fff; border-radius: 12px; padding: 24px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+.modal h3 { margin-bottom: 16px; }
+
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.2rem; }
+  .rank-table { font-size: 0.8rem; }
+  .rank-table input[type=number] { width: 60px; padding: 4px 6px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>浙江理工大学 电子信息4班</h1>
+  <p>综测民主评议打分系统</p>
+</div>
+
+<div class="role-bar">
+  <button id="btnStudent" class="active" onclick="switchRole('student')">学生端</button>
+  <button id="btnAdmin" onclick="switchRole('admin')">管理员端</button>
+</div>
+
+<div class="container" id="app"></div>
+
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" id="detailContent"></div>
+</div>
+
+<script>
+// ===== 数据层 =====
+const CATEGORIES = ['思想品德', '学业科研', '社会实践', '文体活动'];
+const MAX_SCORE = 25;
+const SCORE_STEP = 0.3;
+const DEFAULT_PASSWORD = 'admin123';
+
+function loadData() {
+  const raw = localStorage.getItem('zongce_data');
+  if (raw) return JSON.parse(raw);
+  return {
+    adminPassword: DEFAULT_PASSWORD,
+    students: [
+      { id: '1', name: '张三' }, { id: '2', name: '李四' }, { id: '3', name: '王五' },
+      { id: '4', name: '赵六' }, { id: '5', name: '陈七' }, { id: '6', name: '周八' },
+      { id: '7', name: '吴九' }, { id: '8', name: '郑十' }
+    ],
+    scores: {} // { raterId: { catIdx: { rateeId: rank } } }
+  };
+}
+
+function saveData(data) { localStorage.setItem('zongce_data', JSON.stringify(data)); }
+
+function rankToScore(rank) { return Math.round((MAX_SCORE - (rank - 1) * SCORE_STEP) * 10) / 10; }
+
+function getStudentName(id, data) { const s = data.students.find(s => s.id === id); return s ? s.name : '未知'; }
+
+// ===== 状态 =====
+let data = loadData();
+let currentRole = 'student';
+let currentRater = null;
+let studentCat = 0; // 0-3
+let adminLoggedIn = false;
+let adminTab = 'overview';
+
+// ===== 初始化 =====
+function init() {
+  if (!data.students.length) {
+    data.students = [{ id: '1', name: '示例学生1' }, { id: '2', name: '示例学生2' }];
+    saveData(data);
+  }
+  render();
+}
+
+// ===== 角色切换 =====
+function switchRole(role) {
+  currentRole = role;
+  document.getElementById('btnStudent').classList.toggle('active', role === 'student');
+  document.getElementById('btnAdmin').classList.toggle('active', role === 'admin');
+  if (role === 'student') { adminLoggedIn = false; }
+  render();
+}
+
+// ===== 渲染 =====
+function render() {
+  const app = document.getElementById('app');
+  if (currentRole === 'student') renderStudent(app);
+  else renderAdmin(app);
+}
+
+// ===== 学生端 =====
+function renderStudent(app) {
+  const others = currentRater ? data.students.filter(s => s.id !== currentRater) : [];
+  const n = others.length;
+
+  let html = `
+    <div class="student-select">
+      <label>选择你的姓名开始打分：</label>
+      <select id="raterSelect" onchange="onRaterChange(this.value)">
+        <option value="">-- 请选择 --</option>
+        ${data.students.map(s => `<option value="${s.id}" ${s.id===currentRater?'selected':''}>${s.name}</option>`).join('')}
+      </select>
+    </div>`;
+
+  if (currentRater) {
+    const existing = data.scores[currentRater] || {};
+    html += `<div class="cat-tabs">`;
+    CATEGORIES.forEach((cat, i) => {
+      const isDone = existing[i] && Object.keys(existing[i]).length === n;
+      html += `<div class="cat-tab ${i===studentCat?'active':''} ${isDone?'done':''}" onclick="switchCat(${i})">${cat}</div>`;
+    });
+    html += `</div>`;
+
+    // Current category scoring
+    html += `<div class="scoring-panel">`;
+    html += `<h3>${CATEGORIES[studentCat]}评分</h3>`;
+    html += `<p class="hint">为每位同学分配排名（1~${n}），排名不能重复。第1名=${MAX_SCORE}分，之后每降1名减${SCORE_STEP}分。</p>`;
+    html += `<table class="rank-table"><thead><tr><th>姓名</th><th>排名 (1-${n})</th><th>得分</th></tr></thead><tbody>`;
+
+    const existingCat = (existing[studentCat] || {});
+    others.forEach(s => {
+      const rank = existingCat[s.id] || '';
+      const score = rank ? rankToScore(Number(rank)) : '-';
+      html += `<tr>
+        <td>${s.name}</td>
+        <td><input type="number" min="1" max="${n}" value="${rank}" data-ratee="${s.id}" class="rank-input" oninput="onRankInput()" placeholder="排名"></td>
+        <td><span class="score-display">${score}</span></td>
+      </tr>`;
+    });
+
+    html += `</tbody></table>`;
+    html += `<div class="dup-warning" id="dupWarn">有重复排名，请检查并确保每个排名只使用一次。</div>`;
+    html += `<div class="submit-area">
+      <button class="btn btn-primary" id="submitBtn" onclick="submitScores()">保存${CATEGORIES[studentCat]}评分</button>
+      <span style="color:#888;font-size:0.85rem;" id="progressText"></span>
+    </div>`;
+    html += `<div class="msg" id="studentMsg"></div>`;
+    html += `</div>`;
+
+    // Summary of all categories
+    html += `<div class="card" style="margin-top:16px;">
+      <h3 style="margin-bottom:12px;">我的评分汇总</h3>
+      <table class="result-table">
+        <thead><tr><th>姓名</th>${CATEGORIES.map(c => `<th>${c}</th>`).join('')}<th>总分</th></tr></thead>
+        <tbody>`;
+    others.forEach(s => {
+      let total = 0;
+      html += `<tr><td>${s.name}</td>`;
+      for (let i = 0; i < 4; i++) {
+        const r = (existing[i] && existing[i][s.id]) ? Number(existing[i][s.id]) : null;
+        const sc = r !== null ? rankToScore(r) : '-';
+        if (r !== null) total += rankToScore(r);
+        html += `<td>${sc}</td>`;
+      }
+      html += `<td class="total-col">${total > 0 ? total.toFixed(1) : '-'}</td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+
+  app.innerHTML = html;
+
+  if (currentRater) {
+    updateProgress();
+    validateRanks();
+  }
+}
+
+function onRaterChange(id) {
+  currentRater = id || null;
+  studentCat = 0;
+  render();
+}
+
+function switchCat(i) {
+  studentCat = i;
+  render();
+}
+
+function onRankInput() {
+  // Update score displays
+  document.querySelectorAll('.rank-input').forEach(inp => {
+    const rank = parseInt(inp.value);
+    const td = inp.closest('tr').querySelector('.score-display');
+    if (rank && rank >= 1) {
+      td.textContent = rankToScore(rank).toFixed(1);
+    } else {
+      td.textContent = '-';
+    }
+  });
+  validateRanks();
+  updateProgress();
+}
+
+function validateRanks() {
+  const inputs = document.querySelectorAll('.rank-input');
+  const ranks = {};
+  let hasDup = false;
+  const used = new Set();
+
+  inputs.forEach(inp => {
+    const v = parseInt(inp.value);
+    inp.classList.remove('duplicate');
+    if (v && v >= 1) {
+      if (used.has(v)) {
+        inp.classList.add('duplicate');
+        hasDup = true;
+        // Also highlight the first one with this rank
+        inputs.forEach(other => { if (parseInt(other.value) === v && other !== inp) other.classList.add('duplicate'); });
+      }
+      used.add(v);
+    }
+  });
+
+  document.getElementById('dupWarn').classList.toggle('show', hasDup);
+  return !hasDup;
+}
+
+function updateProgress() {
+  const existing = data.scores[currentRater] || {};
+  const n = data.students.filter(s => s.id !== currentRater).length;
+  let done = 0;
+  for (let i = 0; i < 4; i++) {
+    if (existing[i] && Object.keys(existing[i]).length === n) done++;
+  }
+  document.getElementById('progressText').textContent = `已完成 ${done}/4 项`;
+  document.getElementById('submitBtn').disabled = false;
+}
+
+function submitScores() {
+  if (!currentRater) return;
+  const inputs = document.querySelectorAll('.rank-input');
+  if (!inputs.length) return;
+
+  // Validate all filled
+  const n = data.students.filter(s => s.id !== currentRater).length;
+  let allFilled = true;
+  const scores = {};
+  inputs.forEach(inp => {
+    const v = parseInt(inp.value);
+    const ratee = inp.dataset.ratee;
+    if (v && v >= 1 && v <= n) {
+      scores[ratee] = v;
+    } else {
+      allFilled = false;
+    }
+  });
+
+  if (!allFilled || Object.keys(scores).length !== n) {
+    showMsg('studentMsg', '请为所有同学填写排名（1到' + n + '），且不能有空缺。', 'error');
+    return;
+  }
+
+  if (!validateRanks()) {
+    showMsg('studentMsg', '排名有重复，请确保每个排名只使用一次。', 'error');
+    return;
+  }
+
+  // Save
+  if (!data.scores[currentRater]) data.scores[currentRater] = {};
+  data.scores[currentRater][studentCat] = scores;
+  saveData(data);
+  showMsg('studentMsg', `"${CATEGORIES[studentCat]}"评分已保存！`, 'success');
+  render();
+}
+
+function showMsg(id, text, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'msg ' + type;
+  setTimeout(() => { el.className = 'msg'; }, 3000);
+}
+
+// ===== 管理员端 =====
+function renderAdmin(app) {
+  if (!adminLoggedIn) {
+    app.innerHTML = `
+      <div class="login-card">
+        <h3>管理员登录</h3>
+        <input type="password" id="adminPwd" placeholder="请输入管理员密码" onkeydown="if(event.key==='Enter')adminLogin()">
+        <button class="btn btn-primary" onclick="adminLogin()" style="width:100%">登录</button>
+        <div class="msg" id="loginMsg"></div>
+        <p style="margin-top:12px;font-size:0.8rem;color:#999;">默认密码: ${DEFAULT_PASSWORD}</p>
+      </div>`;
+    return;
+  }
+
+  let html = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div class="tabs">
+        <div class="tab-btn ${adminTab==='overview'?'active':''}" onclick="switchAdminTab('overview')">成绩总览</div>
+        <div class="tab-btn ${adminTab==='detail'?'active':''}" onclick="switchAdminTab('detail')">评分明细</div>
+        <div class="tab-btn ${adminTab==='manage'?'active':''}" onclick="switchAdminTab('manage')">名单管理</div>
+        <div class="tab-btn ${adminTab==='settings'?'active':''}" onclick="switchAdminTab('settings')">设置</div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="adminLogout()">退出登录</button>
+    </div>`;
+
+  if (adminTab === 'overview') html += renderOverview();
+  else if (adminTab === 'detail') html += renderDetail();
+  else if (adminTab === 'manage') html += renderManage();
+  else if (adminTab === 'settings') html += renderSettings();
+
+  app.innerHTML = html;
+}
+
+function adminLogin() {
+  const pwd = document.getElementById('adminPwd').value;
+  if (pwd === data.adminPassword) {
+    adminLoggedIn = true;
+    render();
+  } else {
+    showMsg('loginMsg', '密码错误', 'error');
+  }
+}
+
+function adminLogout() {
+  adminLoggedIn = false;
+  adminTab = 'overview';
+  render();
+}
+
+function switchAdminTab(tab) {
+  adminTab = tab;
+  render();
+}
+
+// 计算每个学生在每项的平均得分和总分
+function calcAllScores() {
+  const results = {};
+  data.students.forEach(s => { results[s.id] = { name: s.name, cats: [0,0,0,0], count: [0,0,0,0], total: 0 }; });
+
+  Object.entries(data.scores).forEach(([raterId, cats]) => {
+    for (let ci = 0; ci < 4; ci++) {
+      if (!cats[ci]) continue;
+      Object.entries(cats[ci]).forEach(([rateeId, rank]) => {
+        if (results[rateeId]) {
+          results[rateeId].cats[ci] += rankToScore(Number(rank));
+          results[rateeId].count[ci] += 1;
+        }
+      });
+    }
+  });
+
+  // Average
+  Object.values(results).forEach(r => {
+    for (let ci = 0; ci < 4; ci++) {
+      r.cats[ci] = r.count[ci] > 0 ? Math.round(r.cats[ci] / r.count[ci] * 10) / 10 : 0;
+    }
+    r.total = Math.round(r.cats.reduce((a, b) => a + b, 0) * 10) / 10;
+  });
+
+  return results;
+}
+
+function renderOverview() {
+  const results = calcAllScores();
+  const sorted = Object.entries(results).sort((a, b) => b[1].total - a[1].total);
+
+  let html = `<div class="card"><h3 style="margin-bottom:12px;">综测民主评议成绩总览</h3>`;
+  html += `<p style="color:#888;font-size:0.82rem;margin-bottom:12px;">说明：每位同学在每项中的得分为其他同学对其排名换算分数的平均值，满分为100分（4项×25分）。</p>`;
+
+  const submitted = Object.keys(data.scores).length;
+  const total = data.students.length;
+  html += `<div class="progress-bar"><div class="progress-fill" style="width:${(submitted/total*100).toFixed(0)}%"></div></div>`;
+  html += `<p style="font-size:0.8rem;color:#888;margin-bottom:16px;">评分进度：${submitted}/${total} 人已提交</p>`;
+
+  html += `<div style="overflow-x:auto;"><table class="result-table">
+    <thead><tr><th>排名</th><th>姓名</th>${CATEGORIES.map(c=>`<th>${c}</th>`).join('')}<th>总分</th><th>评分人数</th></tr></thead>
+    <tbody>`;
+
+  sorted.forEach(([id, r], idx) => {
+    const rankCls = idx < 3 ? `rank-${idx+1}` : '';
+    html += `<tr>
+      <td class="rank-col ${rankCls}">${idx + 1}</td>
+      <td>${r.name}</td>`;
+    for (let ci = 0; ci < 4; ci++) {
+      html += `<td>${r.cats[ci].toFixed(1)}</td>`;
+    }
+    html += `<td class="total-col">${r.total.toFixed(1)}</td>`;
+    html += `<td style="font-size:0.8rem;color:#888;">${r.count[0]}/${total-1}</td>`;
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table></div></div>`;
+  return html;
+}
+
+function renderDetail() {
+  const results = calcAllScores();
+  let html = `<div class="card"><h3 style="margin-bottom:12px;">评分明细</h3>`;
+  html += `<p style="color:#888;font-size:0.82rem;margin-bottom:16px;">点击学生姓名查看其被评分的详细信息</p>`;
+  html += `<div style="overflow-x:auto;"><table class="result-table">
+    <thead><tr><th>姓名</th><th>提交状态</th><th>操作</th></tr></thead><tbody>`;
+
+  const submitted = Object.keys(data.scores);
+  data.students.forEach(s => {
+    const done = submitted.includes(s.id);
+    html += `<tr>
+      <td>${s.name}</td>
+      <td><span class="status-badge ${done?'status-done':'status-pending'}">${done?'已提交':'未提交'}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="showStudentDetail('${s.id}')">查看详情</button></td>
+    </tr>`;
+  });
+
+  html += `</tbody></table></div></div>`;
+  return html;
+}
+
+function showStudentDetail(studentId) {
+  const name = getStudentName(studentId, data);
+  const results = calcAllScores();
+  const r = results[studentId];
+
+  let html = `<h3>${name} - 评分详情</h3>`;
+  html += `<p style="margin-bottom:12px;">各评委对该同学的评分：</p>`;
+
+  html += `<div style="overflow-x:auto;"><table class="result-table">
+    <thead><tr><th>评委</th>${CATEGORIES.map(c=>`<th>${c}</th>`).join('')}<th>总分</th></tr></thead><tbody>`;
+
+  let hasData = false;
+  Object.entries(data.scores).forEach(([raterId, cats]) => {
+    let rowTotal = 0;
+    let hasAny = false;
+    html += `<tr><td>${getStudentName(raterId, data)}</td>`;
+    for (let ci = 0; ci < 4; ci++) {
+      if (cats[ci] && cats[ci][studentId]) {
+        const score = rankToScore(Number(cats[ci][studentId]));
+        html += `<td>${score.toFixed(1)}</td>`;
+        rowTotal += score;
+        hasAny = true;
+        hasData = true;
+      } else {
+        html += `<td style="color:#ccc;">-</td>`;
+      }
+    }
+    html += `<td class="total-col">${hasAny ? rowTotal.toFixed(1) : '-'}</td></tr>`;
+  });
+
+  html += `</tbody></table></div>`;
+
+  if (!hasData) {
+    html += `<p style="color:#888;text-align:center;margin:20px;">暂无评分数据</p>`;
+  } else {
+    html += `<div style="margin-top:16px;padding:12px;background:#f7f8fa;border-radius:8px;">
+      <strong>平均得分：</strong><br>`;
+    for (let ci = 0; ci < 4; ci++) {
+      html += `${CATEGORIES[ci]}：${r.cats[ci].toFixed(1)} 分<br>`;
+    }
+    html += `<strong>总分：${r.total.toFixed(1)} 分</strong></div>`;
+  }
+
+  html += `<div style="text-align:right;margin-top:16px;"><button class="btn btn-outline" onclick="closeDetail()">关闭</button></div>`;
+
+  document.getElementById('detailContent').innerHTML = html;
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeDetail() { document.getElementById('detailModal').classList.remove('show'); }
+
+function renderManage() {
+  let html = `<div class="card"><h3 style="margin-bottom:12px;">班级名单管理</h3>`;
+  html += `<div class="roster-input">
+    <input type="text" id="newStudentName" placeholder="输入学生姓名" onkeydown="if(event.key==='Enter')addStudent()">
+    <button class="btn btn-primary" onclick="addStudent()">添加</button>
+  </div>`;
+
+  html += `<div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;">
+    <textarea id="bulkInput" placeholder="批量导入（每行一个姓名）" rows="4" style="flex:1;min-width:200px;padding:8px;border:1px solid #d0d5dd;border-radius:8px;font-size:0.9rem;"></textarea>
+    <button class="btn btn-outline btn-sm" onclick="bulkImport()" style="align-self:flex-end;">批量导入</button>
+  </div>`;
+
+  html += `<div class="roster-list">`;
+  data.students.forEach(s => {
+    html += `<div class="roster-item">
+      <span>${s.name}</span>
+      <button class="btn btn-danger btn-sm" onclick="removeStudent('${s.id}')">删除</button>
+    </div>`;
+  });
+  html += `</div>`;
+
+  html += `<p style="font-size:0.78rem;color:#999;margin-top:8px;">共 ${data.students.length} 人。删除学生将同时清除相关评分数据。</p>`;
+  html += `</div>`;
+  return html;
+}
+
+function addStudent() {
+  const input = document.getElementById('newStudentName');
+  const name = input.value.trim();
+  if (!name) return;
+  if (data.students.some(s => s.name === name)) { alert('该姓名已存在'); return; }
+  const id = Date.now().toString();
+  data.students.push({ id, name });
+  saveData(data);
+  render();
+}
+
+function bulkImport() {
+  const text = document.getElementById('bulkInput').value.trim();
+  if (!text) return;
+  const names = text.split('\n').map(s => s.trim()).filter(Boolean);
+  let added = 0;
+  names.forEach(name => {
+    if (!data.students.some(s => s.name === name)) {
+      data.students.push({ id: Date.now().toString() + Math.random(), name });
+      added++;
+    }
+  });
+  saveData(data);
+  alert(`成功导入 ${added} 人，跳过 ${names.length - added} 个重复姓名。`);
+  render();
+}
+
+function removeStudent(id) {
+  if (!confirm(`确定要删除 "${getStudentName(id, data)}" 吗？相关评分数据将被清除。`)) return;
+  data.students = data.students.filter(s => s.id !== id);
+  delete data.scores[id];
+  Object.values(data.scores).forEach(cats => {
+    for (let ci = 0; ci < 4; ci++) { if (cats[ci]) delete cats[ci][id]; }
+  });
+  saveData(data);
+  render();
+}
+
+function renderSettings() {
+  let html = `<div class="card"><h3 style="margin-bottom:12px;">系统设置</h3>`;
+  html += `<div style="margin-bottom:16px;">
+    <label style="font-weight:600;display:block;margin-bottom:4px;">修改管理员密码</label>
+    <div style="display:flex;gap:8px;">
+      <input type="password" id="newPassword" placeholder="新密码" style="flex:1;padding:8px 12px;border:1px solid #d0d5dd;border-radius:8px;">
+      <button class="btn btn-primary btn-sm" onclick="changePassword()">修改</button>
+    </div>
+  </div>`;
+
+  html += `<div style="margin-bottom:16px;">
+    <label style="font-weight:600;display:block;margin-bottom:4px;">数据管理</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" onclick="exportData()">导出数据 (JSON)</button>
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">导出成绩 (CSV)</button>
+      <button class="btn btn-danger btn-sm" onclick="resetAll()">重置所有数据</button>
+    </div>
+  </div>`;
+
+  html += `<div>
+    <label style="font-weight:600;display:block;margin-bottom:4px;">导入数据</label>
+    <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="margin-top:4px;">
+  </div>`;
+
+  html += `</div>`;
+  return html;
+}
+
+function changePassword() {
+  const pwd = document.getElementById('newPassword').value.trim();
+  if (!pwd) { alert('请输入新密码'); return; }
+  data.adminPassword = pwd;
+  saveData(data);
+  alert('密码已修改！');
+  render();
+}
+
+function resetAll() {
+  if (!confirm('确定要重置所有数据吗？此操作不可恢复！')) return;
+  if (!confirm('再次确认：将删除所有学生名单和评分数据。')) return;
+  localStorage.removeItem('zongce_data');
+  data = loadData();
+  currentRater = null;
+  adminLoggedIn = false;
+  adminTab = 'overview';
+  render();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, 'zongce_backup.json');
+}
+
+function exportCSV() {
+  const results = calcAllScores();
+  const sorted = Object.entries(results).sort((a, b) => b[1].total - a[1].total);
+  let csv = '排名,姓名,' + CATEGORIES.join(',') + ',总分\n';
+  sorted.forEach(([id, r], idx) => {
+    csv += `${idx+1},${r.name},${r.cats.map(c=>c.toFixed(1)).join(',')},${r.total.toFixed(1)}\n`;
+  });
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  downloadBlob(blob, 'zongce_scores.csv');
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported.students || !imported.scores) throw new Error('数据格式错误');
+      if (!confirm(`即将导入 ${imported.students.length} 名学生和评分数据，当前数据将被覆盖。确认？`)) return;
+      data = imported;
+      if (!data.adminPassword) data.adminPassword = DEFAULT_PASSWORD;
+      saveData(data);
+      currentRater = null;
+      render();
+      alert('数据导入成功！');
+    } catch (err) {
+      alert('导入失败：文件格式不正确。');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// 点击模态框背景关闭
+document.getElementById('detailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDetail();
+});
+
+// ===== 启动 =====
+init();
+</script>
+</body>
+</html>
